@@ -17,3 +17,12 @@ python3 -m venv .venv-gis
 ```
 
 The Python environment is only needed to prepare snapshots, not to run the app. Data is served by the Next.js infrastructure route, bounded to the zoomed map window. No public Overpass endpoint is used at runtime.
+
+## Call intake island names
+
+`lib/island-options.ts` bundles 1,059 island names grouped into the app's 20 atolls,
+from https://github.com/naxeem/maldives-atoll-islands/blob/master/atoll-islands.json
+(retrieved 10 December 2026). It includes uninhabited islands, so farm callers are
+not limited to inhabited settlements. Names reflect that source snapshot; this is
+not an authoritative current island registry. Existing call island names are
+preserved when editing a record.

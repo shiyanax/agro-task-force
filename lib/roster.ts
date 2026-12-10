@@ -1,7 +1,9 @@
 import type {Shift} from './data';
 export const rosterDate='2026-12-10';
+export const rosterEndDate='2026-12-13';
+export const rosterDates=['2026-12-10','2026-12-11','2026-12-12','2026-12-13'];
 export const hotlineStaff=['Linaf','Ibrahim Shiyam','Najah','Najib','Nadheem','Ali Waheed','Saeed','Yoosuf','Shan','Faroug','Lishan','Aijaz'];
-export const suppliedRoster:Shift[]=hotlineStaff.map((staff,index)=>({id:`20261210-0000-4000-8000-${String(index+1).padStart(12,'0')}`,staff,date:rosterDate,start:`${String(index*2).padStart(2,'0')}:00`,end:`${String(index*2+2).padStart(2,'0')}:00`}));
+export const suppliedRoster:Shift[]=rosterDates.flatMap(date=>hotlineStaff.map((staff,index)=>({id:`${date.replaceAll('-','')}-0000-4000-8000-${String(index+1).padStart(12,'0')}`,staff,date,start:`${String(index*2).padStart(2,'0')}:00`,end:`${String(index*2+2).padStart(2,'0')}:00`})));
 export function timeMinutes(time:string){const parts=time.split(':').map(Number);return parts[0]*60+parts[1]+(parts[2]||0)/60}
 export function displayShiftTime(time:string){return time.slice(0,5)}
 export function overlaps(a:Shift,b:Shift){return a.date===b.date&&timeMinutes(a.start)<timeMinutes(b.end)&&timeMinutes(a.end)>timeMinutes(b.start)}

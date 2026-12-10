@@ -84,11 +84,11 @@ begin
  if new.legacy_imported then return new; end if;
  if new.land_size<0 or new.land_unit not in ('m²','sq ft','acres','hectares') then raise exception 'Invalid farm size'; end if;
  if new.status not in ('Open','Follow-up required','Resolved') or new.priority not in ('Normal','Urgent') or new.source<>'3CX' then raise exception 'Invalid call handling details'; end if;
- if btrim(new.caller_name)='' or btrim(new.island)='' or btrim(new.atoll)='' or btrim(new.staff)='' or btrim(new.assistance_details)='' then raise exception 'Caller, location, staff and assistance details are required'; end if;
+ if btrim(new.caller_name)='' or btrim(new.island)='' or btrim(new.atoll)='' then raise exception 'Caller name, atoll and island are required'; end if;
  if length(regexp_replace(new.mobile,'[^0-9]','','g')) not between 7 and 15 then raise exception 'A valid mobile number is required'; end if;
- if jsonb_typeof(new.crops)<>'array' or jsonb_array_length(new.crops) not between 1 and 20 then raise exception 'Add 1 to 20 crop entries'; end if;
+ if jsonb_typeof(new.crops)<>'array' or jsonb_array_length(new.crops) not between 0 and 20 then raise exception 'Add no more than 20 crop entries'; end if;
  if exists(select 1 from jsonb_array_elements(new.crops) c where btrim(coalesce(c->>'name',''))='' or c->>'stage' is null or c->>'condition' is null or c->>'stage' not in ('Seed and germination','Seedling','Vegetative growth','Budding','Flowering and pollination','Fruiting and ripening','Harvesting','Not yet confirmed') or c->>'condition' not in ('Healthy','Affected by storm','Damaged','Crop lost','Not yet assessed')) then raise exception 'Invalid crop details'; end if;
- if cardinality(new.assistance_types)<1 or not new.assistance_types <@ array['Storm damage assessment','Flooding / drainage support','Seeds / seedlings','Fertilizer / farm inputs','Crop growing advice','Pest / disease support','Farm recovery','Other']::text[] then raise exception 'Choose an assistance type'; end if;
+ if not new.assistance_types <@ array['Storm damage assessment','Flooding / drainage support','Seeds / seedlings','Fertilizer / farm inputs','Crop growing advice','Pest / disease support','Farm recovery','Other']::text[] then raise exception 'Choose an assistance type'; end if;
  return new;
 end; $$;
 create table public.calls(

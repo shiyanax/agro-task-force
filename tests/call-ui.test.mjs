@@ -9,3 +9,6 @@ test('newly approved staff outside the supplied shift roster can record their ow
 
 import ImpactMap from '../app/ImpactMap.tsx';
 test('map starts with accessible fullscreen and mobile filter controls',()=>{const html=renderToStaticMarkup(React.createElement(ImpactMap));assert.ok(html.includes('aria-label="Fullscreen map"'));assert.ok(html.includes('aria-label="Map filters"'));assert.ok(html.includes('aria-controls="map-inspector"'));});
+
+import {islandsByAtoll} from '../lib/island-options.ts';
+test('call form requires exactly four intake fields and uses an atoll-linked island select',()=>{const html=renderToStaticMarkup(React.createElement(CallEditor,{onSave:async()=>({failedFiles:[]}),onClose(){}}));assert.equal((html.match(/required=""/g)||[]).length,4);assert.match(html,/<select[^>]*name="island"/);assert.ok(html.includes('Select an atoll first…'));assert.ok(islandsByAtoll.Kaafu.includes('Kaashidhoo'));assert.ok(islandsByAtoll['Alif Alif'].includes('Thoddoo'));assert.equal(Object.keys(islandsByAtoll).length,20);});

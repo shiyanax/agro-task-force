@@ -118,3 +118,10 @@ For a fresh project run `supabase/schema.sql`, `supabase/seed-roster.sql`, creat
 Sign in as administrator, change the temporary password, and open **Staff access** to create accounts or deactivate existing access. New accounts receive their own temporary password and the same first-login change requirement. Removing access preserves call history. Authentication password recovery remains an owner operation in Supabase until a reset workflow is configured; an administrator cannot remove their own access through the app.
 
 Validation: `npm test`, `npm run build`, and `python3 tests/staff-access-integration.py`. The integration script creates a disposable local database and checks required password changes, same-password bypass rejection, staff writes, revocation, protected password hashes and history preservation. Live checks confirmed all 13 accounts are approved with password changes pending, the administrator can sign in using the temporary password, private writes remain blocked before changing it, and anonymous call access is denied.
+
+Call intake requires only caller name, mobile number, atoll and island. The island
+select is filtered by the selected atoll and uses bundled names; farm details,
+crops, assistance and notes are optional. Apply
+`supabase/migrations/20261210_optional_call_details.sql` to existing databases.
+The supplied hotline roster repeats daily from 10 through 13 December 2026
+(inclusive), with Ibrahim Shiyam at 02:00–04:00 and Najah at 04:00–06:00 MVT.
