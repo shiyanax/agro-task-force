@@ -5,8 +5,8 @@ export function sampleField(data:FieldGrid,step:number,lat:number,lon:number,lan
  const points=[[x,y,(1-tx)*(1-ty)],[x+1,y,tx*(1-ty)],[x,y+1,(1-tx)*ty],[x+1,y+1,tx*ty]];let total=0;
  for(const [px,py,weight] of points){if(weight<=1e-8)continue;const value=data.bytes[lane][base+py*data.nx+px];if(value===undefined||value===255)return null;total+=(lane==='rain'?value/2:lane==='u'||lane==='v'?value-128:value)*weight}return total;
 }
-const windStops:[number,number,number,number][]=[[0,241,250,252],[12,163,235,237],[25,43,221,166],[40,91,226,54],[55,230,230,48],[70,255,164,39],[88,244,69,53],[110,231,48,120],[135,189,42,209],[165,99,42,196],[200,62,69,173]];
-const rainStops:[number,number,number,number][]=[[0,235,245,248],[1,145,220,239],[5,55,163,226],[15,60,105,221],[30,133,64,210],[60,215,53,155],[100,249,107,154]];
+const windStops:[number,number,number,number][]=[[0,65,225,255],[20,0,200,150],[40,255,225,25],[62,255,107,0],[88,242,30,45],[110,218,0,180],[135,125,25,225],[165,77,12,160],[200,52,0,105]];
+const rainStops:[number,number,number,number][]=[[0,120,230,255],[5,0,155,255],[15,45,65,230],[30,140,20,230],[60,235,0,140],[100,160,0,75]];
 export function fieldColor(value:number,layer:'wind'|'rain'):[number,number,number] {
  const stops=layer==='wind'?windStops:rainStops;if(value<=stops[0][0])return stops[0].slice(1) as [number,number,number];
  for(let i=1;i<stops.length;i++)if(value<=stops[i][0]){const a=stops[i-1],b=stops[i],t=(value-a[0])/(b[0]-a[0]);return [1,2,3].map(j=>Math.round(a[j]+(b[j]-a[j])*t)) as [number,number,number]}

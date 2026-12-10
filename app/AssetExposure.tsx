@@ -3,8 +3,9 @@ import {useEffect,useMemo,useRef,useState} from 'react';
 import type * as Leaflet from 'leaflet';
 import type {FieldGrid} from '../lib/map-field';
 import {evaluateAsset,summarizeAssets,type Asset} from '../lib/asset-risk';
+import {impactColors} from '../lib/map-colors';
 import {formatSpeed,formatDistance,type WindUnit} from '../lib/map-units';
-const exposureColors={severe:'#b91c49',high:'#ef7336',elevated:'#e4b641',lower:'#4d9f94',unknown:'#7f8c96'};
+const exposureColors=impactColors;
 type Snapshot={features:Asset[];snapshots:Record<string,string>;source:string;license:string;bbox:number[];truncated:boolean;matched:number};
 export default function AssetExposure({map,lib,grid,step,time,windUnit='kmh'}:{map:Leaflet.Map;lib:typeof Leaflet;grid:FieldGrid;step:number;time:string;windUnit?:WindUnit}){
  const [snapshot,setSnapshot]=useState<Snapshot|null>(null),[loading,setLoading]=useState(false),[message,setMessage]=useState('Zoom into an island to load its buildings and infrastructure.'),[error,setError]=useState(''),[windFactor,setWindFactor]=useState(1),[halfDamageWind,setHalfDamageWind]=useState(74.7),[mode,setMode]=useState<'exposure'|'scenario'>('exposure'),[retry,setRetry]=useState(0),[open,setOpen]=useState(false);
