@@ -1,7 +1,7 @@
 export type StormPoint = {lat:number;lon:number;time:string;wind:number|null;source:string};
 export type StormData = {
  name:string;updated_at:string;fetched_at:string;observations:StormPoint[];forecast:StormPoint[];
- forecast_reference:string;forecast_source:string;motion:{degrees:number;kmh:number}|null;
+ wind_averaging:'1-minute'|null;forecast_reference:string;forecast_source:string;motion:{degrees:number;kmh:number}|null;
  source_url:string;
 };
 function timestamp(value:unknown):string {
@@ -28,7 +28,7 @@ export function normalizeStorm(raw:any,fixes:any,now=new Date()):StormData {
  return {lat:coordinate(p[1],90),lon:coordinate(p[2],180),time:new Date(reference+p[0]*3600000).toISOString(),wind:typeof p[3]==='number'&&Number.isFinite(p[3])&&p[3]>=0?p[3]:null,source:'JTWC forecast via MSRO'};
  }).sort((a:StormPoint,b:StormPoint)=>Date.parse(a.time)-Date.parse(b.time));
  const motion=rows.motion;
- return {name:String(fixes.name||'Cyclone'),updated_at:timestamp(raw.updated),fetched_at:now.toISOString(),observations,forecast,forecast_reference:new Date(reference).toISOString(),forecast_source:String(rows.src||'JTWC forecast via MSRO'),motion:motion&&Number.isFinite(motion.deg)&&motion.deg>=0&&motion.deg<=360&&Number.isFinite(motion.kmh)&&motion.kmh>=0?{degrees:motion.deg,kmh:motion.kmh}:null,source_url:'https://storm.msro.mv/'};
+ return {wind_averaging:rows.wind==='1min'?'1-minute':null,name:String(fixes.name||'Cyclone'),updated_at:timestamp(raw.updated),fetched_at:now.toISOString(),observations,forecast,forecast_reference:new Date(reference).toISOString(),forecast_source:String(rows.src||'JTWC forecast via MSRO'),motion:motion&&Number.isFinite(motion.deg)&&motion.deg>=0&&motion.deg<=360&&Number.isFinite(motion.kmh)&&motion.kmh>=0?{degrees:motion.deg,kmh:motion.kmh}:null,source_url:'https://storm.msro.mv/'};
 }
 export function stormAge(data:StormData,now=Date.now()) {
  return {observationStale:now-Date.parse(data.observations.at(-1)!.time)>9*3600000,forecastStale:now-Date.parse(data.forecast_reference)>18*3600000||now>Date.parse(data.forecast.at(-1)!.time),feedStale:now-Date.parse(data.updated_at)>6*3600000};

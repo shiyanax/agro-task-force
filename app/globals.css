@@ -176,3 +176,6 @@ html,body{width:100%;overflow-x:hidden}
 .observation-panel>summary>span{color:#155bb1}.observation-panel .observation-tag{font-size:10px;font-weight:bold;color:#155bb1}.observation-panel a{color:#155bb1;text-decoration:underline}
 @media(max-width:900px){.detail-forecast-status{top:58px;left:10px;right:60px;max-width:none;font-size:10px;padding:6px 8px}.map-fullscreen{top:104px}.map-inspector .map-sidepanels>.observation-panel{position:static;width:100%;max-height:none}.map-tools .island-zone-toggle{font-size:11px}}
 @media(max-width:400px){.map-layer-tabs button svg{display:none}.map-layer-tabs button{font-size:10px;gap:0;padding:6px 3px}}
+
+.leaflet-tooltip.cyclone-wind-label{background:#fff;border:2px solid #a33a75;color:#41223c;font-weight:700;white-space:normal;max-width:220px;text-align:center;box-shadow:0 2px 8px #0004}
+@media(max-width:600px){.leaflet-tooltip.cyclone-wind-label{max-width:165px;font-size:11px;line-height:1.35;padding:5px}}
