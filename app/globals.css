@@ -163,3 +163,6 @@ html,body{width:100%;overflow-x:hidden}
  .mobile-map-details-button,.map-stage .leaflet-control-zoom{bottom:calc(82px + env(safe-area-inset-bottom))}
  .map-inspector{bottom:82px;max-height:calc(100% - 94px)}
 }
+
+.roster-backup strong{color:#28664d}.roster-backup{background:#f4f8f4}
+@media(min-width:901px){.roster-duty-cards{grid-template-columns:repeat(4,minmax(0,1fr))}}
