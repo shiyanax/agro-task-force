@@ -23,7 +23,7 @@ Open http://localhost:3000. Without Supabase configuration, the app uses a brows
 - General: live model forecasts for representative coordinates in all 20 administrative atolls, rainfall ranking, official warning links, local news feed.
 - Impact map: standalone default tab (`/#map`) with Esri satellite imagery only, no atoll-name map labels, atoll selection, island search, gridded impact / wind / rainfall overlays, wind direction vectors and a shared weather forecast timeline. A hamburger drawer provides all workspace tabs on desktop and mobile. The wind view uses a smooth interpolated colour field and animated flow streaks, with play/pause and step controls on the shared forecast timeline. The underlying feed remains ECMWF via MSRO; it is not Windguru GFS. Flow streak speeds are illustrative, and reduced-motion preferences disable animation. Nominatim search is user-triggered; its public-service usage limits apply. Use a dedicated geocoder before scaling deployment.
 - Farmers: first / last name, atoll, island, ID, mobile, farm size in square metres, crop and all seven requested growing stages.
-- Hotline: call notes, staff attribution and resolution status for 3030400.
+- Hotline: call notes, staff attribution and resolution status for 3030440.
 - Roster: dated staff shifts in Maldives time; overlapping shifts rejected. Overnight shifts must be split at midnight.
 
 ## Weather and cyclone limitations
