@@ -1,0 +1,1 @@
+export function isGoogleUser(user:{app_metadata?:{provider?:string;providers?:string[]}}|null|undefined){return user?.app_metadata?.provider==='google'||!!user?.app_metadata?.providers?.includes('google')}

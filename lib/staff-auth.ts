@@ -1,0 +1,2 @@
+export function normalizeStaffEmail(value:string){const email=value.trim().toLowerCase();if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))throw new Error('Enter a valid staff email address.');return email}
+export function isEmailUser(user:{email?:string;email_confirmed_at?:string;app_metadata?:{provider?:string}}|null|undefined){return !!user?.email&&!!user?.email_confirmed_at&&user?.app_metadata?.provider==='email'}

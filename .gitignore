@@ -1,0 +1,12 @@
+node_modules/
+.next/
+.env*
+!.env.example
+
+.venv-gis/
+
+# Local credentials, generated files and private account provisioning
+.DS_Store
+*.tsbuildinfo
+data/staff-accounts.json
+supabase/seed-staff-accounts.sql

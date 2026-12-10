@@ -1,0 +1,27 @@
+'use client';
+import {createContext,useContext,useEffect,useState,FormEvent} from 'react';
+import {supabase} from '../lib/supabase';
+import {isEmailUser,normalizeStaffEmail} from '../lib/staff-auth';
+type Access={email:string;name:string;role:'viewer'|'staff'|'admin';checking:boolean;mustChange:boolean;error:string;signIn:()=>Promise<void>;refreshAccess:()=>void};
+const AccessContext=createContext<Access>({email:'',name:'',role:'viewer',checking:false,mustChange:false,error:'',signIn:async()=>{},refreshAccess:()=>{}});
+export const useAccess=()=>useContext(AccessContext);
+export default function AccessProvider({children}:{children:React.ReactNode}){
+ const [refreshKey,setRefreshKey]=useState(0);
+ const [access,setAccess]=useState({email:'',name:'',role:'viewer' as Access['role'],checking:!!supabase,mustChange:false,error:''});
+ useEffect(()=>{if(!supabase)return;let active=true,revision=0;
+ const refresh=async()=>{const current=++revision;const {data,error}=await supabase!.auth.getSession();const user=data.session?.user;if(!isEmailUser(user)){if(active&&current===revision)setAccess({email:'',name:'',role:'viewer',checking:false,mustChange:false,error:error?.message||''});return}const result=await supabase!.rpc('my_staff_access');const member=result.data?.[0];if(active&&current===revision)setAccess({email:user?.email||'',name:member?.name||'',role:!result.error&&!member?.must_change_password&&(member?.role==='staff'||member?.role==='admin')?member.role:'viewer',checking:false,mustChange:!!member?.must_change_password,error:result.error?'Staff access is not available yet. Public monitoring remains available.':''})};
+ refresh();const {data}=supabase.auth.onAuthStateChange(()=>{revision++;if(active)setAccess(current=>({...current,role:'viewer',checking:true,error:''}));setTimeout(refresh,0)});const timer=setInterval(refresh,15000);window.addEventListener('focus',refresh);return()=>{active=false;revision++;data.subscription.unsubscribe();clearInterval(timer);window.removeEventListener('focus',refresh)}},[refreshKey]);
+ async function signIn(){window.location.hash='staff-login'}
+ return <AccessContext.Provider value={{...access,signIn,refreshAccess:()=>setRefreshKey(n=>n+1)}}>{access.mustChange?<PasswordChange/>:children}</AccessContext.Provider>
+}
+export function StaffSignIn(){
+ const access=useAccess(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase){setError('Staff sign-in is not configured yet.');return}setBusy(true);setError('');try{const form=new FormData(e.currentTarget),email=normalizeStaffEmail(String(form.get('email')));const {error}=await supabase.auth.signInWithPassword({email,password:String(form.get('password'))});if(error)throw error;}catch(e){setError(e instanceof Error?e.message:'Unable to sign in.')}finally{setBusy(false)}}
+ return <section className="panel access-notice"><h2>Staff sign in</h2><p>The impact map, weather and Kaani news are available to everyone. Call records and farm photos are restricted to approved staff.</p>{access.checking?<p role="status">Checking staff access…</p>:access.email?<p role="status">{access.email} has no active staff access. Ask your administrator to approve your email address.</p>:<form onSubmit={submit} className="form-grid"><label>Staff email<input name="email" type="email" autoComplete="username" placeholder="name@agronational.mv" required/></label><label>Password<input name="password" type="password" autoComplete="current-password" required/></label><button className="primary" disabled={busy}>{busy?'Signing in…':'Sign in'}</button><small>Accounts are created by your administrator. Contact them if you need access or a password reset.</small></form>}{(error||access.error)&&<p role="alert">{error||access.error}</p>}</section>
+}
+
+export function PasswordChange(){
+ const access=useAccess(),[error,setError]=useState(''),[busy,setBusy]=useState(false);
+ async function submit(e:FormEvent<HTMLFormElement>){e.preventDefault();if(!supabase)return;const form=e.currentTarget,data=new FormData(form),password=String(data.get('password'));if(password.length<12){setError('Choose a new password with at least 12 characters.');return}if(password!==data.get('confirm')){setError('The passwords do not match.');return}setBusy(true);setError('');try{const {error}=await supabase.auth.updateUser({password});if(error)throw error;const result=await supabase.rpc('complete_password_change',{p_password:password});if(result.error)throw result.error;form.reset();access.refreshAccess()}catch(error){setError(error instanceof Error?error.message:'Unable to update password.')}finally{setBusy(false)}}
+ return <main className="google-login"><section className="panel access-notice"><h1>Set your own password</h1><p>Welcome, {access.name||access.email}. Change your temporary password before accessing staff records.</p><form onSubmit={submit} className="form-grid"><label>New password<input name="password" type="password" minLength={12} maxLength={128} autoComplete="new-password" required/></label><label>Confirm new password<input name="confirm" type="password" autoComplete="new-password" required/></label><button className="primary" disabled={busy}>{busy?'Updating…':'Change password and continue'}</button></form>{error&&<p role="alert">{error}</p>}<button className="secondary" onClick={()=>supabase?.auth.signOut()}>Sign out</button></section></main>
+}
