@@ -107,7 +107,7 @@ The map, weather and Kaani news are public. Call records, roster management and 
 
 Staff sign in with email and password. All 13 unique supplied email addresses have live Supabase auth accounts and approved memberships; Ibrahim Shiyam is the administrator. Duplicate Saeed and Najah addresses were deduplicated. The twelve shifts remain the supplied roster, independently of the thirteen approved accounts. No account has been invented for roster members whose emails were not supplied.
 
-Every newly created staff account must change its temporary password before reading or writing private records. `current_staff_role()` returns no role until this is complete, so bypassing the UI does not unlock records. A private table stores the original password hash; `complete_password_change` verifies the current password has actually changed and differs from the temporary password. Ordinary clients cannot set the reset flag themselves or read the stored hash. New personal passwords must have 12–128 characters. No plaintext passwords are stored in source or SQL.
+Every newly created staff account must change its temporary password before reading or writing private records. `current_staff_role()` returns no role until this is complete, so bypassing the UI does not unlock records. A private table stores the original password hash; `complete_password_change` verifies the current password has actually changed and differs from the temporary password. Ordinary clients cannot set the reset flag themselves or read the stored hash. New personal passwords must have 8–128 characters. No plaintext passwords are stored in source or SQL.
 
 ### Supabase setup
 

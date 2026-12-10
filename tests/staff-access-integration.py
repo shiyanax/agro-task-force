@@ -29,17 +29,18 @@ grant usage on schema public,auth,storage to anon,authenticated;grant select,ins
   sql("""insert into auth.users values ('00000000-0000-0000-0000-000000000001','admin@example.com',now(),extensions.crypt('temporary-test-password',extensions.gen_salt('bf'))),('00000000-0000-0000-0000-000000000002','staff@example.com',now(),extensions.crypt('temporary-test-password',extensions.gen_salt('bf')));
 insert into public.staff_members(user_id,name,email,role,active) values('00000000-0000-0000-0000-000000000001','Administrator','admin@example.com','admin',true);""")
   sql(claims('admin@example.com')+"do $$begin if public.is_app_user() then raise exception 'Temporary password bypass';end if;end$$;")
+  denied(claims('admin@example.com')+"select public.complete_password_change('short7!')")
   denied(claims('admin@example.com')+"select public.complete_password_change('different-but-unsaved-password')")
   denied(claims('admin@example.com')+"select public.complete_password_change('temporary-test-password')")
-  sql("update auth.users set encrypted_password=extensions.crypt('my-new-admin-password',extensions.gen_salt('bf')) where email='admin@example.com';")
-  sql(claims('admin@example.com')+"select public.complete_password_change('my-new-admin-password');select public.grant_staff_access('Linaf','staff@example.com');")
+  sql("update auth.users set encrypted_password=extensions.crypt('MyNew!89',extensions.gen_salt('bf')) where email='admin@example.com';")
+  sql(claims('admin@example.com')+"select public.complete_password_change('MyNew!89');select public.grant_staff_access('Linaf','staff@example.com');")
   staff=claims('staff@example.com','00000000-0000-0000-0000-000000000002')
   denied(staff+"insert into public.shifts(staff,date,start,\"end\") values('Linaf','2026-12-11','00:00','02:00');")
   # A direct auth password change back to the same temporary text still cannot unlock records.
   sql("update auth.users set encrypted_password=extensions.crypt('temporary-test-password',extensions.gen_salt('bf')) where email='staff@example.com';")
   denied(staff+"select public.complete_password_change('temporary-test-password')")
-  sql("update auth.users set encrypted_password=extensions.crypt('my-new-staff-password',extensions.gen_salt('bf')) where email='staff@example.com';")
-  sql(staff+"select public.complete_password_change('my-new-staff-password');")
+  sql("update auth.users set encrypted_password=extensions.crypt('New!6789',extensions.gen_salt('bf')) where email='staff@example.com';")
+  sql(staff+"select public.complete_password_change('New!6789');")
   sql(staff+"""do $$begin if not public.is_app_user() then raise exception 'Approved staff denied';end if;if (select count(*) from public.staff_members)<>0 then raise exception 'Staff can read admin list';end if;end$$;
 insert into public.calls(caller_name,atoll,island,mobile,land_size,crops,assistance_types,assistance_details,staff) values('Test caller','Male','Male','7777777',10,'[{"name":"Chilli","stage":"Seedling","condition":"Healthy"}]',array['Other'],'Test assistance','Linaf');""")
   denied(staff+"select public.grant_staff_access('Faroug','faroug@example.com')")
