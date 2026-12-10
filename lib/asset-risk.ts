@@ -20,7 +20,7 @@ export function evaluateAsset(asset:Asset,grid:FieldGrid,step:number,settings=de
  const polygon=asset.geometry.type==='Polygon'||asset.geometry.type==='MultiPolygon';
  const isBuilding=polygon&&(!!asset.properties.building||['building','health','education'].includes(asset.properties.kind));
  const isRoad=asset.properties.kind==='road'&&(asset.geometry.type==='LineString'||asset.geometry.type==='MultiLineString');
- return {asset,wind,rain,level:exposure(wind,rain),footprint:isBuilding?area(asset):0,roadKm:isRoad?length(asset,{units:'kilometers'}):0,isBuilding,isRoad,isFacility:['health','education'].includes(asset.properties.kind),damageRatio:isBuilding?windDamageScenario(wind,settings.halfDamageWind):null};
+ return {asset,longitude:lon,latitude:lat,wind,rain,level:exposure(wind,rain),footprint:isBuilding?area(asset):0,roadKm:isRoad?length(asset,{units:'kilometers'}):0,isBuilding,isRoad,isFacility:['health','education'].includes(asset.properties.kind),damageRatio:isBuilding?windDamageScenario(wind,settings.halfDamageWind):null};
 }
 export function summarizeAssets(rows:ReturnType<typeof evaluateAsset>[]){
  const high=(level:string)=>level==='high'||level==='severe';const buildings=rows.filter(r=>r.isBuilding);const withDamage=buildings.filter(r=>r.damageRatio!==null);const modelledArea=withDamage.reduce((n,r)=>n+r.footprint,0);
