@@ -1,6 +1,6 @@
 export type WeatherGrid = {
  nx:number;ny:number;lon0:number;lat0:number;spacing:number;times:string[];
- wind:string;rain:string;u:string;v:string;updated_at:string;fetched_at:string;model_run:string;source:string;
+ gust?:string;resolution_km?:number;timestamp_kind?:'retrieved';wind:string;rain:string;u:string;v:string;updated_at:string;fetched_at:string;model_run:string;source:string;
 };
 export type Exposure = 'severe'|'high'|'elevated'|'lower'|'unknown';
 // Operational screening thresholds, not MMS warning categories or confirmed damage.

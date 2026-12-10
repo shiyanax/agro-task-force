@@ -125,3 +125,33 @@ crops, assistance and notes are optional. Apply
 `supabase/migrations/20261210_optional_call_details.sql` to existing databases.
 The supplied hotline roster repeats daily from 10 through 13 December 2026
 (inclusive), with Ibrahim Shiyam at 02:00–04:00 and Najah at 04:00–06:00 MVT.
+
+## Detailed forecasts and station observations
+
+The map keeps the regional ECMWF/MSRO overview (~28 km). With “9 km island
+forecast” enabled, zoom level 11+ automatically requests a bounded local view
+(maximum 100 sampling points) from Open-Meteo's `ecmwf_ifs` HRES model. Its native
+model resolution is about 9 km; this app samples it onto a 0.1° display grid
+(about 11 km near the Maldives). No street-scale resolution is implied. Requests
+are debounced and cached. Detailed-source failures retain the explicitly labelled
+regional overview, not invented gusts. The gust layer is available in detailed
+views. Hourly precipitation is summed over the preceding three hours to preserve
+the map's existing impact-screening units. Forecast wind and gusts remain distinct.
+The model initialization timestamp is not supplied by this API response; the app
+labels its retrieval time rather than inventing an initialization time.
+
+Open-Meteo: https://open-meteo.com/en/docs/ecmwf-api (CC BY 4.0 data).
+The public API has non-commercial usage limits. Set the server-only
+`OPEN_METEO_API_KEY` for licensed commercial use/dedicated customer capacity;
+the route then uses the customer endpoint. See https://open-meteo.com/en/terms.
+
+MMS station catalogue and observations are read from the public data endpoints
+used by https://v2.meteorology.gov.mv/ (`/api/aws`, `/api/islands`, and
+`/api/dashboard?island=...` on `interlink.meteorology.gov.mv`). Blue AWS markers
+appear in island views. Centre the map or click a station to request its nearby
+observation. Only data explicitly marked as an observation, with a matching station
+identity and valid measurement time, is displayed as observed. Original units are
+validated and converted. Station rain covers one hour, separately labelled from
+the three-hour forecast map. Readings over 90 minutes old are marked as older;
+forecasts are never substituted for missing observations. Observations stay at
+the actual station coordinates, and distance from the map centre is displayed.
