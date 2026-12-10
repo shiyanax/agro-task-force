@@ -1,6 +1,6 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';
 import {localGridBounds,packLocalForecast} from '../lib/high-resolution-weather.ts';
-import {normalizeObservation,distanceKm} from '../lib/observations.ts';
+import {normalizeObservation,normalizeMetar,distanceKm} from '../lib/observations.ts';
 const now=Date.parse('2026-12-11T00:00:00Z');
 function point(){const time=Array.from({length:77},(_,i)=>now/1000-7200+i*3600);return {hourly_units:{wind_speed_10m:'km/h',wind_gusts_10m:'km/h',wind_direction_10m:'°',precipitation:'mm'},hourly:{time,wind_speed_10m:time.map(()=>36),wind_gusts_10m:time.map(()=>54),wind_direction_10m:time.map(()=>90),precipitation:time.map(()=>2)}};}
 test('detailed grids are bounded to an island view and retain geographic order',()=>{assert.deepEqual(localGridBounds('73.5,4.1,73.6,4.2'),{lon0:73.5,lat0:4.1,nx:2,ny:2,spacing:.1});assert.throws(()=>localGridBounds('72,-1,74,7'),/Zoom closer/);assert.throws(()=>localGridBounds('1,2,3,4'),/Maldivian/);});
@@ -9,3 +9,15 @@ test('missing rain is not replaced by zero and incompatible or missing points ar
 function observed(){return {current:{source:'observation',station:{id:'station'},units:{wind_speed:'mph',rain_1h:'mm'}},station:{id:'station',name:'Test AWS',latitude:4,longitude:73,wind_speed:10,wind_direction:90,rain:3,measured_at:'2026-12-10T23:50:00Z'}};}
 test('MMS measurements retain actual station position, time and explicit units',()=>{const o=normalizeObservation(observed(),4.1,73,now);assert.equal(o.name,'Test AWS');assert.equal(o.latitude,4);assert.ok(Math.abs(o.wind-16.09344)<1e-9);assert.equal(o.rain_1h,3);assert.ok(o.distance_km>11&&o.distance_km<12);assert.equal(o.stale,false);assert.equal(distanceKm(4,73,4,73),0);});
 test('forecast substitutes and unverified observation timestamps are never labelled observed',()=>{const data=observed();data.current.source='forecast';assert.equal(normalizeObservation(data,4,73,now),null);data.current.source='observation';data.station.measured_at='2026-12-12T00:00:00Z';assert.equal(normalizeObservation(data,4,73,now),null);data.station.measured_at='2026-12-10T20:00:00Z';assert.equal(normalizeObservation(data,4,73,now).stale,true);data.current.units.wind_speed='unknown';assert.equal(normalizeObservation(data,4,73,now).wind,null);});
+
+test('airport fallback uses only observed METAR winds and does not turn forecast remarks into gust measurements',()=>{
+ const row={icaoId:'VRMM',lat:4.19,lon:73.53,name:'Velana Airport',obsTime:now/1000-1800,wspd:18,wdir:60,rawOb:'TEMPO 30015G35KT'};
+ const o=normalizeMetar(row,4.18,73.51,now);assert.equal(o.kind,'METAR');assert.equal(o.source,'NOAA Aviation Weather · airport METAR');assert.equal(o.wind,18*1.852);assert.equal(o.gust,null);assert.equal(o.rain_1h,null);assert.equal(o.stale,false);
+ assert.equal(normalizeMetar({...row,icaoId:'KMCI'},4.18,73.51,now),null);assert.equal(normalizeMetar({...row,wgst:30},4.18,73.51,now).gust,30*1.852);
+});
+
+import {NextRequest} from 'next/server';import {GET as observationsGET} from '../app/api/observations/route.ts';
+test('MMS access rejection falls back to explicitly labelled airport observations',async t=>{
+ t.mock.method(console,'error',()=>{});t.mock.method(globalThis,'fetch',async url=>String(url).includes('interlink.meteorology.gov.mv')?new Response('Forbidden',{status:403}):Response.json([{icaoId:'VRMM',lat:4.19,lon:73.53,name:'Velana Airport',obsTime:Date.now()/1000-1800,wspd:18,wdir:60}]));
+ const response=await observationsGET(new NextRequest('https://example.com/api/observations?lat=4.18&lon=73.51'));assert.equal(response.status,200);const result=await response.json();assert.equal(result.mms_available,false);assert.equal(result.observation.kind,'METAR');assert.match(result.source,/NOAA/);assert.match(result.message,/MMS feed unavailable/);
+});

@@ -155,3 +155,13 @@ validated and converted. Station rain covers one hour, separately labelled from
 the three-hour forecast map. Readings over 90 minutes old are marked as older;
 forecasts are never substituted for missing observations. Observations stay at
 the actual station coordinates, and distance from the map centre is displayed.
+
+If MMS denies the app host access or is unavailable, the observations endpoint
+uses separately labelled NOAA Aviation Weather METAR reports for reporting
+Maldivian airports (VRMM, VRMG, VRMH, VRMV, VRMO when available). It does not bypass
+MMS restrictions. The station catalogue then contains only airports with returned
+reports. METAR wind and reported gusts are converted from knots. Forecast/TAF
+remarks inside raw METAR text are not parsed as observed gusts. No hourly rain
+quantity is invented. The UI identifies the source and station distance; airport
+coverage is limited and never represented as island-wide measurements.
+NOAA API: https://aviationweather.gov/data/api/
