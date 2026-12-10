@@ -6,3 +6,6 @@ test('public content mounts without sign-in while staff controls require approva
 
 test('first-login password form requires a new password and confirmation',()=>{const html=renderToStaticMarkup(React.createElement(PasswordChange));assert.ok(html.includes('Set your own password'));assert.ok(html.includes('name="confirm"'));assert.ok(html.includes('minLength="8"'));assert.equal(html.includes('caller_name'),false)});
 test('newly approved staff outside the supplied shift roster can record their own name',()=>{const html=renderToStaticMarkup(React.createElement(CallEditor,{onSave:async()=>({failedFiles:[]}),onClose(){},defaultStaff:'Ahmed Nabeel'}));assert.match(html, /<option[^>]*selected=""[^>]*>Ahmed Nabeel<\/option>/)});
+
+import ImpactMap from '../app/ImpactMap.tsx';
+test('map starts with accessible fullscreen and mobile filter controls',()=>{const html=renderToStaticMarkup(React.createElement(ImpactMap));assert.ok(html.includes('aria-label="Fullscreen map"'));assert.ok(html.includes('aria-label="Map filters"'));assert.ok(html.includes('aria-controls="map-inspector"'));});

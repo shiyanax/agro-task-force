@@ -1,6 +1,7 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import AccessProvider from './AccessProvider';
+export const viewport: Viewport = {width:'device-width',initialScale:1,viewportFit:'cover',themeColor:'#153e34'};
 export const metadata: Metadata = {
   metadataBase: new URL('https://agro-task-force.vercel.app'),
   title: 'Agronat | Task Force',

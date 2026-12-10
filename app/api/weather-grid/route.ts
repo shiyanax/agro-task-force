@@ -21,6 +21,6 @@ export async function GET(){
    return inflateSync(Buffer.from(text.trim(),'base64'),{maxOutputLength:40000000});
   }));
   const now=Date.now();const grid=extractLanes(meta,packed[0],packed[1],now);
-  return NextResponse.json({nx:meta.nx,ny:meta.ny,lon0:meta.lon0,lat0:meta.lat0,spacing:meta.d,...grid,wind:Buffer.from(grid.wind).toString('base64'),rain:Buffer.from(grid.rain).toString('base64'),u:Buffer.from(grid.u).toString('base64'),v:Buffer.from(grid.v).toString('base64'),updated_at:raw.updated,fetched_at:new Date(now).toISOString(),source:meta.src.ecmwf+' · processed by MSRO (CC BY 4.0)'});
+  return NextResponse.json({nx:meta.nx,ny:meta.ny,lon0:meta.lon0,lat0:meta.lat0,spacing:meta.d,...grid,wind:Buffer.from(grid.wind).toString('base64'),rain:Buffer.from(grid.rain).toString('base64'),u:Buffer.from(grid.u).toString('base64'),v:Buffer.from(grid.v).toString('base64'),updated_at:raw.updated,fetched_at:new Date(now).toISOString(),source:meta.src.ecmwf+' · processed by MSRO (CC BY 4.0)'},{headers:{'Cache-Control':'public, max-age=60, s-maxage=300, stale-while-revalidate=600'}});
  }catch{return NextResponse.json({error:'Wind and rainfall layers are unavailable. No substitute impact areas have been drawn. Retry or consult MMS.'},{status:502})}
 }
