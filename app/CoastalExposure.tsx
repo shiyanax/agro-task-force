@@ -2,7 +2,7 @@
 import {useEffect,useRef,useState} from 'react';
 import type * as Leaflet from 'leaflet';
 import type {CoastalZone} from '../lib/coastal-zones';
-const colors={shoreline:'#e34454',coastal:'#f2a238',interior:'#55b9a4'};
+const colors={shoreline:'#f97316',coastal:'#fdba74',interior:'#d9d6bc'};
 export default function CoastalExposure({map,lib}:{map:Leaflet.Map;lib:typeof Leaflet}){
  const [status,setStatus]=useState('Zoom into an island to see coastal exposure.'),[enabled,setEnabled]=useState(true),[near,setNear]=useState(50),[outer,setOuter]=useState(150),[zones,setZones]=useState<CoastalZone[]>([]);
  const group=useRef<Leaflet.LayerGroup|null>(null);

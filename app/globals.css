@@ -95,3 +95,38 @@
 @media(max-width:760px) and (max-height:520px){.map-inspector{bottom:120px;max-height:calc(100% - 130px)}.mobile-map-details-button{bottom:83px}.weather-timeline{bottom:10px;min-height:62px}.map-stage .leaflet-bottom.leaflet-right{bottom:85px}.map-status{min-height:32px;padding:5px 8px}}
 @media(max-width:760px){.map-stage .leaflet-bottom.leaflet-right{bottom:0}.map-stage .leaflet-control-zoom{position:absolute;bottom:120px;right:0}.map-stage .leaflet-control-attribution{margin-bottom:0}}
 @media(max-width:760px) and (max-height:520px){.map-stage .leaflet-control-zoom{bottom:85px}}
+
+/* Clear account action spacing and explicit map filter states. */
+header .header-right{gap:22px;flex-shrink:0}
+header .header-right .mode{margin:0}
+.staff-signin-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:42px;padding:10px 17px;border:1px solid #c8dcd1;border-radius:9px;background:#f2f8f4;color:#245b43;font-size:13px;font-weight:600;white-space:nowrap}
+.staff-signin-button:hover{background:#e5f1e9;border-color:#93bca6}
+.staff-signin-button:focus-visible{outline:2px solid #237353;outline-offset:3px}
+.map-atoll-filter{gap:3px;font-size:10px;line-height:1.1;color:#647b6d;min-width:130px}
+.map-atoll-filter>select{font-size:12px;padding:7px 10px;min-height:38px}
+.map-command-bar .island-zone-toggle{min-height:42px;border:1px solid #bacfc2;background:#fff;color:#5c7265;font-weight:500;gap:8px}
+.map-command-bar .island-zone-toggle.zones-active{background:#e4f0e8;color:#205b3c;border-color:#85b299}
+.map-command-bar .island-zone-toggle:first-of-type.zones-active{background:#fff0df;color:#9d4a0d;border-color:#eeab6b}
+.filter-state{display:inline-flex;align-items:center;gap:3px;padding:3px 5px;border-radius:4px;background:#e8eeea;color:#5b7062;font-size:10px;font-weight:700;white-space:nowrap}
+.zones-active .filter-state{background:#c7e1d0;color:#1e5639}
+.map-command-bar .island-zone-toggle:first-of-type.zones-active .filter-state{background:#ffdbb8;color:#97420c}
+.impact-label-short{display:none}
+@media(max-width:1100px) and (min-width:761px){header .header-right{gap:14px}.map-command-bar{gap:9px}.map-command-bar .map-island-search{margin-left:0}.map-island-search input{width:150px}}
+@media(max-width:760px){
+ header .header-right{gap:12px;margin-left:12px}
+ .map-workspace .header-navigation{gap:7px}
+ .map-workspace .header-navigation .header-divider,.map-workspace .header-navigation strong{display:none}
+ .map-workspace .header-right .staff-signin-button{min-height:38px;gap:7px;padding:8px 12px;font-size:12px}
+ .mobile-map-tools-button{width:70px;display:flex;justify-content:center;gap:5px;font-size:11px;font-weight:600}
+ .mobile-map-tools-button svg{width:16px}
+ .impact-label-full{display:none}.impact-label-short{display:inline}
+ .map-tools .island-zone-toggle{justify-content:space-between;gap:6px;padding:10px;font-size:12px;min-height:46px;text-align:left}
+ .map-tools .island-zone-toggle>svg{display:none}
+ .map-tools .filter-state{font-size:10px;padding:4px 5px;flex-shrink:0}
+ .map-atoll-filter{grid-column:1/-1;font-size:11px;gap:7px;min-width:0}
+ .map-tools .map-refresh{grid-column:1/-1;min-height:42px;background:#f1f6f3}
+ .map-tools .map-refresh:after{content:'Refresh weather';font-size:12px}
+ .map-tools .map-refresh{display:flex;align-items:center;justify-content:center;gap:8px}
+ .map-tools .mobile-map-panel-heading strong{font-size:14px}
+}
+.map-layer-tabs button:first-child.selected{background:#b45312;color:#fff;border-color:#b45312}
