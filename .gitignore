@@ -8,5 +8,6 @@ node_modules/
 # Local credentials, generated files and private account provisioning
 .DS_Store
 *.tsbuildinfo
+.vercel/
 data/staff-accounts.json
 supabase/seed-staff-accounts.sql

@@ -1,0 +1,6 @@
+.env*
+.venv-gis/
+data/staff-accounts.json
+supabase/seed-staff-accounts.sql
+tests/
+.DS_Store
