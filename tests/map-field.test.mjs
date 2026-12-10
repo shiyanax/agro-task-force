@@ -6,3 +6,6 @@ test('wind speed palette matches the labelled bands',()=>{assert.deepEqual(field
 
 import {windSpeedBands,windSpeedColor} from '../lib/wind-palette.ts';
 test('each wind band has a distinct colour and exact boundaries',()=>{assert.equal(new Set(windSpeedBands.map(b=>b.color)).size,13);for(let i=0;i<windSpeedBands.length;i++){const b=windSpeedBands[i];assert.equal(windSpeedColor(b.min),b.color);if(i)assert.equal(windSpeedColor(b.min-.01),windSpeedBands[i-1].color);}assert.equal(windSpeedColor(null),'#64748b');assert.notEqual(windSpeedColor(25),windSpeedColor(35));});
+
+import {relativeWindScale,relativeWindColor,relativeWindBands} from '../lib/relative-wind.ts';
+test('relative wind always ranks strongest red without changing physical speeds',()=>{const scale=relativeWindScale(d,0,'wind');assert.deepEqual(scale,{min:0,max:60});assert.equal(relativeWindColor(60,scale),'#ed2525');assert.equal(relativeWindColor(0,scale),'#2374e1');assert.equal(relativeWindBands(scale).length,6);assert.equal(relativeWindColor(null,scale),'#64748b');assert.equal(relativeWindColor(30,{min:30,max:30}),'#63c83b');assert.equal(relativeWindScale(d,0,'gust'),null);assert.equal(d.bytes.wind[3],60)});
